@@ -1,0 +1,27 @@
+# ============================================================
+# LPPupuseria - Ejemplo de configuración local
+# ============================================================
+# Copia este archivo como "application.properties" en esta misma
+# carpeta y reemplaza los valores por tus credenciales reales:
+#
+#   cp src/main/resources/application.properties.example src/main/resources/application.properties
+#
+# El archivo application.properties está en .gitignore y NO debe
+# subirse al repositorio.
+# ============================================================
+
+spring.application.name=lppupuseria-api
+
+# --- PostgreSQL local ---
+spring.datasource.url=jdbc:postgresql://localhost:5432/lppupuseria_db
+spring.datasource.username=tu_usuario
+spring.datasource.password=tu_contrasena
+
+# --- JPA / Hibernate ---
+# El esquema lo maneja Flyway; Hibernate solo valida que coincida
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.open-in-view=false
+
+# --- Flyway ---
+spring.flyway.enabled=true
+spring.flyway.locations=classpath:db/migration
