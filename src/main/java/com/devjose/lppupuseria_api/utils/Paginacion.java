@@ -1,5 +1,6 @@
 package com.devjose.lppupuseria_api.utils;
 
+import com.devjose.lppupuseria_api.exceptions.BadRequestException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
@@ -27,12 +28,20 @@ public final class Paginacion {
             return porDefecto;
         }
         String[] partes = orden.split(",");
-        String propiedad = permitidos.get(partes[0].trim());
+        String clave = partes[0].trim();
+        String propiedad = permitidos.get(clave);
         if (propiedad == null) {
-            return porDefecto;
+            String disponibles = String.join(", ", permitidos.keySet().stream().sorted().toList());
+            throw new BadRequestException(
+                    "El campo de orden '" + clave + "' no está permitido. Usa uno de: " + disponibles + ".");
         }
-        boolean asc = partes.length > 1 && "asc".equalsIgnoreCase(partes[1].trim());
-        Sort principal = asc ? Sort.by(Sort.Order.asc(propiedad)) : Sort.by(Sort.Order.desc(propiedad));
+        String direccion = partes.length > 1 ? partes[1].trim() : "asc";
+        if (!"asc".equalsIgnoreCase(direccion) && !"desc".equalsIgnoreCase(direccion)) {
+            throw new BadRequestException("La dirección de orden debe ser 'asc' o 'desc'.");
+        }
+        Sort principal = "asc".equalsIgnoreCase(direccion)
+                ? Sort.by(Sort.Order.asc(propiedad))
+                : Sort.by(Sort.Order.desc(propiedad));
         //Desempate estable por id para que las paginas no repitan ni salten filas
         return principal.and(Sort.by(Sort.Order.asc("id")));
     }

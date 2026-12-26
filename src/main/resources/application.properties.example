@@ -1,15 +1,3 @@
-# ============================================================
-# LPPupuseria - Ejemplo de configuración local
-# ============================================================
-# Copia este archivo como "application.properties" en esta misma
-# carpeta y reemplaza los valores por tus credenciales reales:
-#
-#   cp src/main/resources/application.properties.example src/main/resources/application.properties
-#
-# El archivo application.properties está en .gitignore y NO debe
-# subirse al repositorio.
-# ============================================================
-
 spring.application.name=lppupuseria-api
 
 # --- PostgreSQL local ---
