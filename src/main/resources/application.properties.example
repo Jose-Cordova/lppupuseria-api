@@ -13,3 +13,8 @@ spring.jpa.open-in-view=false
 # --- Flyway ---
 spring.flyway.enabled=true
 spring.flyway.locations=classpath:db/migration
+
+# --- JWT ---
+# Secreto HMAC-SHA256 de al menos 32 bytes. Genera uno con: openssl rand -base64 48
+jwt.secret=CAMBIA_ESTE_SECRETO_POR_UNO_DE_AL_MENOS_32_CARACTERES
+jwt.expiration-minutes=120
