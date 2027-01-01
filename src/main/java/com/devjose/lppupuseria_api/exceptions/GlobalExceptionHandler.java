@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.LinkedHashMap;
@@ -123,6 +125,24 @@ public class GlobalExceptionHandler {
                 HttpStatus.METHOD_NOT_ALLOWED,
                 "Método no permitido",
                 "El método HTTP '" + ex.getMethod() + "' no está soportado para esta ruta.");
+    }
+
+    // Imagen (u otro archivo) que supera el limite configurado en la subida multipart
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ProblemDetail> handleMaxUploadSize(MaxUploadSizeExceededException ex) {
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "Solicitud inválida",
+                "La imagen supera el tamaño máximo permitido de 5 MB.");
+    }
+
+    // Falta una parte obligatoria del formulario multipart (ej. "dto")
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ProblemDetail> handleMissingPart(MissingServletRequestPartException ex) {
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "Solicitud inválida",
+                "Falta la parte requerida '" + ex.getRequestPartName() + "' en la petición.");
     }
 
     // --- Errores de negocio ---

@@ -30,8 +30,7 @@ public class InsumoController {
             "stockActual", "stockActual",
             "stockMinimo", "stockMinimo",
             "precioExtra", "precioExtra",
-            "activo", "activo",
-            "actualizadoEn", "actualizadoEn");
+            "activo", "activo");
     private static final Sort ORDEN_DEFECTO = Sort.by(Sort.Order.asc("nombre"), Sort.Order.asc("id"));
 
     private final IInsumoService insumoService;

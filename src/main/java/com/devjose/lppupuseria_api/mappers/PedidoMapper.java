@@ -41,7 +41,6 @@ public class PedidoMapper {
                 pedido.getTotal(),
                 pedido.getNotas(),
                 pedido.getCreadoEn(),
-                pedido.getActualizadoEn(),
                 detallesResponse);
     }
 

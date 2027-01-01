@@ -18,3 +18,8 @@ spring.flyway.locations=classpath:db/migration
 # Secreto HMAC-SHA256 de al menos 32 bytes. Genera uno con: openssl rand -base64 48
 jwt.secret=CAMBIA_ESTE_SECRETO_POR_UNO_DE_AL_MENOS_32_CARACTERES
 jwt.expiration-minutes=120
+
+# --- Imágenes de productos ---
+# Carpeta en disco donde se guardan las imágenes subidas; se sirven públicas en /uploads/**.
+# (El límite de 5 MB por imagen se configura en WebConfig.)
+app.upload.dir=${UPLOAD_DIR:uploads}

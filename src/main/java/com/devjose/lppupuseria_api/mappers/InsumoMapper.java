@@ -33,8 +33,7 @@ public class InsumoMapper {
                 insumo.getStockMinimo(),
                 insumo.getPrecioExtra(),
                 insumo.isActivo(),
-                insumo.getCreadoEn(),
-                insumo.getActualizadoEn());
+                insumo.getCreadoEn());
     }
 
     //Mapea la lista para la paginacion

@@ -8,13 +8,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.charset.StandardCharsets;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.blankOrNullString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -54,6 +58,11 @@ class SeguridadIntegrationTest extends AbstractIntegrationTest {
 
     private String tokenVendedor() throws Exception {
         return login("vendedor@lppupuseria.com", "Vendedor1234");
+    }
+
+    private MockMultipartFile dtoProducto(String json) {
+        return new MockMultipartFile("dto", "", MediaType.APPLICATION_JSON_VALUE,
+                json.getBytes(StandardCharsets.UTF_8));
     }
 
     private long crearPedidoPublico() throws Exception {
@@ -218,10 +227,9 @@ class SeguridadIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.status").value(403))
                 .andExpect(jsonPath("$.instance").value("/api/productos/gestion"));
 
-        mockMvc.perform(post("/api/productos")
-                        .header(HttpHeaders.AUTHORIZATION, bearer)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+        mockMvc.perform(multipart("/api/productos")
+                        .file(dtoProducto("{}"))
+                        .header(HttpHeaders.AUTHORIZATION, bearer))
                 .andExpect(status().isForbidden());
     }
 
@@ -265,13 +273,12 @@ class SeguridadIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.activo").value(false));
 
         long masaId = insumoRepository.findByNombre("Masa de maíz").map(Insumo::getId).orElseThrow();
-        mockMvc.perform(post("/api/productos")
-                        .header(HttpHeaders.AUTHORIZATION, bearer)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        mockMvc.perform(multipart("/api/productos")
+                        .file(dtoProducto("""
                                 {"nombre":"Pupusa de prueba (admin)","descripcion":"Solo para test",
                                  "precio":1.25,"insumos":[{"insumoId":%d,"cantidad":2.000}]}
                                 """.formatted(masaId)))
+                        .header(HttpHeaders.AUTHORIZATION, bearer))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.nombre").value("Pupusa de prueba (admin)"))
                 .andExpect(jsonPath("$.insumos", hasSize(1)));

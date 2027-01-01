@@ -12,8 +12,10 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
@@ -25,8 +27,7 @@ import java.util.Map;
 public class ProductoController {
     private static final Map<String, String> ORDEN_PERMITIDO = Map.of(
             "nombre", "nombre",
-            "precio", "precio",
-            "actualizadoEn", "actualizadoEn");
+            "precio", "precio");
     private static final Sort ORDEN_DEFECTO = Sort.by(Sort.Order.asc("nombre"), Sort.Order.asc("id"));
 
     private final IProductoService productoService;
@@ -76,9 +77,11 @@ public class ProductoController {
         return productoService.getGestion(id);
     }
 
-    @PostMapping("/productos")
-    public ResponseEntity<ProductoResponse> create(@Valid @RequestBody ProductoRequest request) {
-        ProductoResponse creado = productoService.create(request);
+    @PostMapping(value = "/productos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ProductoResponse> create(
+            @Valid @RequestPart("dto") ProductoRequest request,
+            @RequestPart(value = "archivo", required = false) MultipartFile archivo) {
+        ProductoResponse creado = productoService.create(request, archivo);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(creado.id())
@@ -86,9 +89,11 @@ public class ProductoController {
         return ResponseEntity.created(location).body(creado);
     }
 
-    @PutMapping("/productos/{id}")
-    public ProductoResponse update(@PathVariable Long id, @Valid @RequestBody ProductoRequest request) {
-        return productoService.update(id, request);
+    @PutMapping(value = "/productos/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ProductoResponse update(@PathVariable Long id,
+                                   @Valid @RequestPart("dto") ProductoRequest request,
+                                   @RequestPart(value = "archivo", required = false) MultipartFile archivo) {
+        return productoService.update(id, request, archivo);
     }
 
     @PatchMapping("/productos/{id}/activo")

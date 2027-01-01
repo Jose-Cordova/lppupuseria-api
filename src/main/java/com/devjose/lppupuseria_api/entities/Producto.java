@@ -12,7 +12,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -35,16 +34,13 @@ public class Producto {
     private String descripcion;
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precio;
-    @Column(name = "imagen_url", length = 500)
-    private String imagenUrl;
+    @Column(name = "imagen_archivo", length = 100)
+    private String imagenArchivo;
     @Column(nullable = false)
     private boolean activo = true;
     @CreationTimestamp
     @Column(name = "creado_en", nullable = false, updatable = false)
     private Instant creadoEn;
-    @UpdateTimestamp
-    @Column(name = "actualizado_en", nullable = false)
-    private Instant actualizadoEn;
 
     @OneToMany(mappedBy = "producto", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductoInsumo> insumos = new ArrayList<>();

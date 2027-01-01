@@ -24,7 +24,7 @@ class EsquemaFlywayIntegrationTest extends AbstractIntegrationTest {
 
         assertThat(aplicadas)
                 .extracting(info -> info.getVersion().getVersion())
-                .containsExactly("1", "2");
+                .containsExactly("1", "2", "3", "4");
         assertThat(aplicadas)
                 .allMatch(info -> info.getState() == MigrationState.SUCCESS);
         assertThat(flyway.info().pending()).isEmpty();
@@ -46,6 +46,16 @@ class EsquemaFlywayIntegrationTest extends AbstractIntegrationTest {
                 "pedido_detalles",
                 "pedido_detalle_insumos",
                 "flyway_schema_history");
+    }
+
+    @Test
+    void lasTablasPrincipalesYaNoTienenColumnaActualizadoEn() {
+        List<String> columnas = jdbcTemplate.queryForList(
+                "select table_name from information_schema.columns "
+                        + "where table_schema = 'public' and column_name = 'actualizado_en'",
+                String.class);
+
+        assertThat(columnas).isEmpty();
     }
 
     @Test
