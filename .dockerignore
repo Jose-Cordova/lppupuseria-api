@@ -7,3 +7,5 @@ HELP.md
 mvnw
 mvnw.cmd
 uploads/
+src/main/resources/application.properties
+src/main/resources/application-local.properties
