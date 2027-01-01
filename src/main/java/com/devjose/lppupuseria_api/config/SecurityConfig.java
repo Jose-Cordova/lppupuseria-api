@@ -50,6 +50,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        // Imagenes de productos: publicas para poder mostrarlas en el catalogo
+                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                         // Productos: gestion solo ADMIN (va antes de las reglas publicas del catalogo)
                         .requestMatchers(HttpMethod.GET, "/api/productos/gestion", "/api/productos/gestion/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/productos").hasRole("ADMIN")

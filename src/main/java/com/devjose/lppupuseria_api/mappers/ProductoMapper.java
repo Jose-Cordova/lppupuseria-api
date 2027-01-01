@@ -6,6 +6,7 @@ import com.devjose.lppupuseria_api.entities.Insumo;
 import com.devjose.lppupuseria_api.entities.Producto;
 import com.devjose.lppupuseria_api.entities.ProductoInsumo;
 import com.devjose.lppupuseria_api.entities.ProductoInsumoId;
+import com.devjose.lppupuseria_api.utils.FileStorageUtil;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -25,7 +26,6 @@ public class ProductoMapper {
         producto.setNombre(request.nombre().trim());
         producto.setDescripcion(trimOrNull(request.descripcion()));
         producto.setPrecio(request.precio());
-        producto.setImagenUrl(trimOrNull(request.imagenUrl()));
     }
 
     public ProductoInsumo toProductoInsumo(Producto producto, Insumo insumo, BigDecimal cantidad) {
@@ -54,10 +54,9 @@ public class ProductoMapper {
                 producto.getNombre(),
                 producto.getDescripcion(),
                 producto.getPrecio(),
-                producto.getImagenUrl(),
+                urlImagen(producto.getImagenArchivo()),
                 producto.isActivo(),
                 producto.getCreadoEn(),
-                producto.getActualizadoEn(),
                 items);
     }
 
@@ -75,6 +74,13 @@ public class ProductoMapper {
                 insumo.getUnidadMedida(),
                 productoInsumo.getCantidad(),
                 insumo.getPrecioExtra());
+    }
+
+    // En la BD se guarda solo el nombre del archivo; la API expone la ruta publica para <img>.
+    private String urlImagen(String nombreArchivo) {
+        return nombreArchivo == null || nombreArchivo.isBlank()
+                ? null
+                : FileStorageUtil.RUTA_PUBLICA_PRODUCTOS + nombreArchivo;
     }
 
     private String trimOrNull(String value) {

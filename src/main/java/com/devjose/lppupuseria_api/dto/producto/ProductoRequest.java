@@ -19,12 +19,12 @@ public record ProductoRequest(
         @Digits(integer = 8, fraction = 2, message = "El precio admite máximo 8 enteros y 2 decimales.")
         BigDecimal precio,
 
-        @Size(max = 500, message = "La URL de imagen no debe superar 500 caracteres.")
-        String imagenUrl,
-
         @NotEmpty(message = "La receta debe incluir al menos un insumo.")
         @Valid
-        List<RecetaItem> insumos
+        List<RecetaItem> insumos,
+
+        // Al editar: true quita la imagen actual (si tambien llega un archivo, gana el archivo nuevo)
+        Boolean quitarImagen
 ) {
     public record RecetaItem(
             @NotNull(message = "El id del insumo es obligatorio.")

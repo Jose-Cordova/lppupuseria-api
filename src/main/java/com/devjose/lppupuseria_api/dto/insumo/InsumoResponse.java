@@ -11,7 +11,6 @@ public record InsumoResponse(
         BigDecimal stockMinimo,
         BigDecimal precioExtra,
         boolean activo,
-        Instant creadoEn,
-        Instant actualizadoEn
+        Instant creadoEn
 ) {
 }

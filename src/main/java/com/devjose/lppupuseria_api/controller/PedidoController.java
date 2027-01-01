@@ -27,7 +27,6 @@ public class PedidoController {
 
     private static final Map<String, String> ORDEN_PERMITIDO = Map.of(
             "creadoEn", "creadoEn",
-            "actualizadoEn", "actualizadoEn",
             "estado", "estado",
             "total", "total",
             "clienteNombre", "clienteNombre");

@@ -12,7 +12,6 @@ public record ProductoResponse(
         String imagenUrl,
         boolean activo,
         Instant creadoEn,
-        Instant actualizadoEn,
         List<RecetaItemResponse> insumos
 ) {
     public record RecetaItemResponse(

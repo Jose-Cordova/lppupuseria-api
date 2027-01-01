@@ -14,6 +14,7 @@ import com.devjose.lppupuseria_api.mappers.ProductoMapper;
 import com.devjose.lppupuseria_api.repository.InsumoRepository;
 import com.devjose.lppupuseria_api.repository.ProductoInsumoRepository;
 import com.devjose.lppupuseria_api.repository.ProductoRepository;
+import com.devjose.lppupuseria_api.utils.FileStorageUtil;
 import com.devjose.lppupuseria_api.utils.Filtros;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -21,6 +22,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
 import java.util.function.Function;
@@ -34,6 +38,7 @@ public class ProductoService implements IProductoService {
     private final InsumoRepository insumoRepository;
     private final ProductoInsumoRepository productoInsumoRepository;
     private final ProductoMapper productoMapper;
+    private final FileStorageUtil fileStorageUtil;
 
     @Override
     public PaginacionDTO<ProductoResponse> catalogo(String texto, Pageable pagina) {
@@ -66,7 +71,7 @@ public class ProductoService implements IProductoService {
 
     @Override
     @Transactional
-    public ProductoResponse create(ProductoRequest request) {
+    public ProductoResponse create(ProductoRequest request, MultipartFile archivo) {
         String nombre = request.nombre().trim();
         if (productoRepository.existsByNombre(nombre)) {
             throw new ConflictException("Ya existe un producto con el nombre '" + nombre + "'.");
@@ -74,6 +79,11 @@ public class ProductoService implements IProductoService {
         Map<Long, Insumo> insumos = resolverInsumos(request.insumos());
 
         Producto producto = productoMapper.toEntity(request);
+        String nuevaImagen = subirImagen(archivo);
+        if (nuevaImagen != null) {
+            producto.setImagenArchivo(nuevaImagen);
+            registrarLimpiezaArchivos(List.of(), List.of(nuevaImagen));
+        }
         //Primero se guarda el producto para tener su id antes de armar la receta (@MapsId)
         productoRepository.saveAndFlush(producto);
         for (ProductoRequest.RecetaItem item : request.insumos()) {
@@ -86,7 +96,7 @@ public class ProductoService implements IProductoService {
 
     @Override
     @Transactional
-    public ProductoResponse update(Long id, ProductoRequest request) {
+    public ProductoResponse update(Long id, ProductoRequest request, MultipartFile archivo) {
         Producto producto = buscarConInsumos(id);
         String nombre = request.nombre().trim();
         if (productoRepository.existsByNombreAndIdNot(nombre, id)) {
@@ -110,6 +120,21 @@ public class ProductoService implements IProductoService {
             }
         }
         producto.getInsumos().removeIf(pi -> !solicitados.contains(pi.getInsumo().getId()));
+
+        // Imagen: un archivo nuevo reemplaza la actual; quitarImagen=true la elimina si no llega archivo
+        String imagenActual = producto.getImagenArchivo();
+        String nuevaImagen = subirImagen(archivo);
+        if (nuevaImagen != null) {
+            producto.setImagenArchivo(nuevaImagen);
+            List<String> borrarAlConfirmar = imagenActual != null && !imagenActual.isBlank()
+                    ? List.of(imagenActual)
+                    : List.of();
+            registrarLimpiezaArchivos(borrarAlConfirmar, List.of(nuevaImagen));
+        } else if (Boolean.TRUE.equals(request.quitarImagen())
+                && imagenActual != null && !imagenActual.isBlank()) {
+            producto.setImagenArchivo(null);
+            registrarLimpiezaArchivos(List.of(imagenActual), List.of());
+        }
 
         Producto guardado = productoRepository.saveAndFlush(producto);
         return productoMapper.toResponse(guardado);
@@ -155,6 +180,28 @@ public class ProductoService implements IProductoService {
         }
         return encontrados;
     }
+    private String subirImagen(MultipartFile archivo) {
+        if (archivo == null || archivo.isEmpty()) {
+            return null;
+        }
+        return fileStorageUtil.saveImage(archivo, FileStorageUtil.CARPETA_PRODUCTOS);
+    }
+
+    // Borra archivos fisicos solo cuando la transaccion termina: al confirmar se eliminan los
+    // reemplazados/quitados; al revertir se eliminan los recien subidos (sin archivos huerfanos).
+    private void registrarLimpiezaArchivos(List<String> borrarAlConfirmar, List<String> borrarAlRevertir) {
+        if (borrarAlConfirmar.isEmpty() && borrarAlRevertir.isEmpty()) {
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                List<String> borrar = status == STATUS_COMMITTED ? borrarAlConfirmar : borrarAlRevertir;
+                borrar.forEach(nombre -> fileStorageUtil.deleteImage(nombre, FileStorageUtil.CARPETA_PRODUCTOS));
+            }
+        });
+    }
+
     private Producto buscarConInsumos(Long id) {
         return productoRepository.findByIdConInsumos(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con id " + id + "."));

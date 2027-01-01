@@ -15,7 +15,6 @@ public record PedidoResponse(
         BigDecimal total,
         String notas,
         Instant creadoEn,
-        Instant actualizadoEn,
         List<DetalleResponse> detalles
 ) {
     public record DetalleResponse(
